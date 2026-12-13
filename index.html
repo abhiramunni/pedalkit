@@ -320,3 +320,49 @@ footer{border-top:4px double var(--ink);margin-top:44px;padding:24px 0 8px;text-
     <div class="cols">
       <div class="panel">
         <h3>Log a ride</h3>
+        <p class="helper">Date, distance, minutes. That is all it takes.</p>
+        <div class="grid2">
+          <div class="field"><label for="rideDate">Date</label><input type="date" id="rideDate"></div>
+          <div class="field"><label for="rideKm">Distance (km)</label><input type="number" id="rideKm" min="0.1" step="0.1" value="6"></div>
+          <div class="field"><label for="rideMin">Minutes</label><input type="number" id="rideMin" min="1" step="1" value="25"></div>
+          <div class="field"><label for="rideNote">Note (optional)</label><input type="text" id="rideNote" placeholder="Office run" style="width:100%;padding:11px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff"></div>
+        </div>
+        <button class="btn" id="addRide" type="button">Add ride</button>
+        <h3 style="margin-top:26px">Last 7 days</h3>
+        <div class="bars" id="weekBars" aria-label="Kilometres per day, last 7 days"></div>
+        <div class="bar-labels" id="weekLabels"></div>
+        <p class="meaning" id="logMeaning"></p>
+      </div>
+      <div class="panel">
+        <h3>Recent rides</h3>
+        <p class="helper" id="logSummary"></p>
+        <div id="rideList"></div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px">
+          <button class="btn ghost small" id="removeSamples" type="button">Remove sample rides</button>
+          <button class="btn ghost small" id="copySummary" type="button">Copy my summary</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="care" class="reveal">
+    <div class="sec-head"><span class="sec-no">05</span><h2>Care, before it breaks</h2><p>A two-minute check today beats a walk home tomorrow.</p></div>
+    <div class="cols">
+      <div class="panel">
+        <h3>Before you roll: the ABC check</h3>
+        <p class="helper">Air, Brakes, Chain — plus the bits that keep you seen and seated. Ticks reset each morning.</p>
+        <div id="abcList"></div>
+        <div class="progress"><i id="abcBar" style="width:0%"></i></div>
+        <p class="helper" id="abcText" style="margin:0"></p>
+      </div>
+      <div>
+        <figure class="flatlay" style="margin-bottom:26px">
+          <img src="pedalkit-flatlay.webp" alt="Helmet, brass bell, mini pump, chain lube, spare tube and coffee on ivory paper" onerror="this.style.display='none'">
+          <figcaption>The five-minute toolkit.</figcaption>
+        </figure>
+        <div class="panel">
+          <h3>Maintenance clock</h3>
+          <p class="helper">Tell it your odometer. It watches the intervals so you don't have to.</p>
+          <div class="field"><label for="odo">Odometer today (km)</label>
+            <input type="number" id="odo" min="0" step="1" value="1240"></div>
+          <div id="maintList"></div>
