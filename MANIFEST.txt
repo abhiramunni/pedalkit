@@ -1,0 +1,10 @@
+PedalKit — file manifest
+index.html — the whole app (single file)
+README.md — project readme
+pedalkit-hero.webp — hero photo (AI-generated)
+pedalkit-flatlay.webp — flat-lay photo (AI-generated)
+favicon.svg — wheel favicon
+404.html — not-found page
+robots.txt — crawler rules
+.nojekyll — serve files as-is on GitHub Pages
+LICENSE — MIT
