@@ -274,3 +274,49 @@ footer{border-top:4px double var(--ink);margin-top:44px;padding:24px 0 8px;text-
         <p class="meaning" id="gearMeaning"></p>
       </div>
     </div>
+  </section>
+
+  <section id="setup" class="reveal">
+    <div class="sec-head"><span class="sec-no">03</span><h2>Air &amp; saddle, set right</h2><p>Two small numbers that decide whether a ride feels easy or awful.</p></div>
+    <div class="cols">
+      <div class="panel">
+        <h3>Tyre pressure</h3>
+        <p class="helper">A starting point, not gospel — never go above the maximum printed on your tyre's sidewall.</p>
+        <div class="field"><label for="totalWeight">You + bike + bag <output id="totalWeightOut">85 kg</output></label>
+          <input type="range" id="totalWeight" min="50" max="140" step="1" value="85"></div>
+        <div class="field"><label for="tyreWidth">Tyre width</label>
+          <select id="tyreWidth">
+            <option value="25">25 mm (skinny road)</option>
+            <option value="28">28 mm (road)</option>
+            <option value="32">32 mm</option>
+            <option value="35" selected>35 mm (hybrid)</option>
+            <option value="38">38 mm</option>
+            <option value="42">42 mm (gravel)</option>
+            <option value="47">47 mm</option>
+            <option value="50">50 mm (wide MTB)</option>
+          </select></div>
+        <div class="dial-row">
+          <div class="dial"><b id="psiFront">–</b><span>Front tyre · PSI</span></div>
+          <div class="dial"><b id="psiRear">–</b><span>Rear tyre · PSI</span></div>
+        </div>
+        <p class="meaning" id="psiMeaning"></p>
+      </div>
+      <div class="panel">
+        <h3>Saddle height</h3>
+        <p class="helper">Measure your inseam barefoot, book pressed up firmly, floor to the top of the book.</p>
+        <div class="field"><label for="inseam">Inseam <output id="inseamOut">82 cm</output></label>
+          <input type="range" id="inseam" min="60" max="100" step="0.5" value="82"></div>
+        <div class="dial-row">
+          <div class="dial"><b id="saddleCm">–</b><span>cm · bottom bracket to saddle top</span></div>
+          <div class="dial"><b id="saddleIn">–</b><span>inches, same thing</span></div>
+        </div>
+        <p class="meaning">The classic LeMond starting point: inseam × 0.883. Too low and your knees complain; too high and your hips rock. Adjust 5 mm at a time.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="log" class="reveal">
+    <div class="sec-head"><span class="sec-no">04</span><h2>The ride log</h2><p>Small rides, added up. Sample rides are marked — remove them any time.</p></div>
+    <div class="cols">
+      <div class="panel">
+        <h3>Log a ride</h3>
