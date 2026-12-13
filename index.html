@@ -412,3 +412,49 @@ function seed(){return{
   rides:[
     {id:"s1",date:todayStr(0),km:12,min:45,note:"Office and back",sample:true},
     {id:"s2",date:todayStr(-2),km:8,min:32,note:"Market run",sample:true},
+    {id:"s3",date:todayStr(-4),km:15,min:55,note:"Lake loop",sample:true},
+    {id:"s4",date:todayStr(-9),km:20,min:75,note:"Sunday long ride",sample:true}
+  ],
+  abc:{date:todayStr(0),done:{}},
+  maint:{odo:1240,last:{chain:1050,brakes:800,service:300,chainReplace:0}}
+}}
+var state;
+try{state=JSON.parse(localStorage.getItem(KEY))||seed()}catch(e){state=seed()}
+if(!state.rides)state=seed();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
+save();
+var toastTimer=null;
+function toast(msg){var t=$("#toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove("show")},2600)}
+function fmt(n){return Math.round(n).toLocaleString("en-IN")}
+function money(n){return "₹"+fmt(n)}
+
+/* intro */
+var title="PedalKit",it=$("#introTitle");
+title.split("").forEach(function(ch,i){var s=document.createElement("span");s.textContent=ch;s.style.animationDelay=(i*0.07)+"s";if(i>=5)s.style.color="#e8a33d";it.appendChild(s)});
+var introMs=state.seenIntro?900:3200,introStart=Date.now(),introDone=false;
+function endIntro(){if(introDone)return;introDone=true;$("#intro").classList.add("gone");state.seenIntro=true;save();if(!state.coachDone)setTimeout(showCoach,450)}
+(function tickIntro(){var p=Math.min(1,(Date.now()-introStart)/introMs);$("#introBar").style.width=(p*100)+"%";if(p<1&&!introDone)requestAnimationFrame(tickIntro);else endIntro()})();
+$("#intro").addEventListener("click",endIntro);
+
+/* coach */
+var coachSteps=[
+ {t:"Cost your commute",p:"Section 01 turns distance and speed into minutes, calories and rupees saved. Drag, and watch the ledger move."},
+ {t:"Set the bike up right",p:"Gears, tyre pressure and saddle height in sections 02 and 03 — the three numbers that make a ride feel easy."},
+ {t:"Log it, look after it",p:"Add rides in the log, tick the ABC check before you roll, and let the maintenance clock watch the intervals."}
+],coachIdx=0;
+function renderCoach(){var s=coachSteps[coachIdx];$("#coachStep").textContent="Step "+(coachIdx+1)+" of 3";$("#coachTitle").textContent=s.t;$("#coachText").textContent=s.p;$("#coachNext").textContent=coachIdx===2?"Start riding":"Next";$$("#coachDots i").forEach(function(d,i){d.className=i===coachIdx?"on":""})}
+function showCoach(){coachIdx=0;renderCoach();$("#coach").classList.add("show")}
+function hideCoach(){$("#coach").classList.remove("show");state.coachDone=true;save()}
+$("#coachNext").addEventListener("click",function(){if(coachIdx<2){coachIdx++;renderCoach()}else hideCoach()});
+$("#coachSkip").addEventListener("click",hideCoach);
+$("#replayCoach").addEventListener("click",showCoach);
+
+/* commute */
+var RATES={auto:{perKm:25,label:"auto"},cab:{perKm:35,label:"cab"},car:{perKm:12,label:"your car"},metro:{flat:40,label:"metro"},bus:{flat:15,label:"bus"}};
+function commute(){
+  var dist=parseFloat($("#dist").value),speed=parseFloat($("#speed").value),stops=parseInt($("#stops").value,10),
+      days=parseInt($("#days").value,10),weight=parseFloat($("#weight").value)||70,mode=RATES[$("#instead").value];
+  $("#distOut").textContent=dist+" km";$("#speedOut").textContent=speed+" km/h";$("#stopsOut").textContent=stops;
+  var rideMin=dist/speed*60,totalMin=rideMin+stops*0.5;
+  $("#oneWay").textContent=Math.round(totalMin)+" min";
+  var parts=($("#arrive").value||"09:00").split(":"),arr=parseInt(parts[0],10)*60+parseInt(parts[1],10);
