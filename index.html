@@ -182,3 +182,49 @@ footer{border-top:4px double var(--ink);margin-top:44px;padding:24px 0 8px;text-
       <p>Traffic does not care about your meeting. A bicycle slips past the jam, parks anywhere, and turns the worst part of the day into the best twenty minutes of it. PedalKit does the sums — how long it takes, what you save, which gear, how much air — so all you have to do is ride.</p>
     </div>
   </div>
+
+  <div class="stat-strip" aria-label="Your riding at a glance">
+    <div class="stat"><b id="statWeek">–</b><span>km this week</span></div>
+    <div class="stat"><b id="statTotal">–</b><span>km logged</span></div>
+    <div class="stat"><b id="statAvg">–</b><span>avg km/h</span></div>
+    <div class="stat"><b id="statSaved">–</b><span>saved / month</span></div>
+  </div>
+
+  <section id="commute" class="reveal">
+    <div class="sec-head"><span class="sec-no">01</span><h2>The commute, costed</h2><p>One-way distance in, honest numbers out. Estimates, clearly labelled.</p></div>
+    <div class="cols">
+      <div class="panel">
+        <h3>Your ride</h3>
+        <p class="helper">Drag the sliders. Everything on the right updates as you go.</p>
+        <div class="field"><label for="dist">One-way distance <output id="distOut">6 km</output></label>
+          <input type="range" id="dist" min="1" max="30" step="0.5" value="6"></div>
+        <div class="field"><label for="speed">Your easy cruising speed <output id="speedOut">16 km/h</output></label>
+          <input type="range" id="speed" min="8" max="32" step="1" value="16"></div>
+        <div class="field"><label for="stops">Signals &amp; stops on the way <output id="stopsOut">6</output></label>
+          <input type="range" id="stops" min="0" max="20" step="1" value="6"></div>
+        <div class="grid2">
+          <div class="field"><label for="days">Days a week</label>
+            <select id="days"><option>1</option><option>2</option><option>3</option><option>4</option><option selected>5</option><option>6</option><option>7</option></select></div>
+          <div class="field"><label for="instead">Instead of</label>
+            <select id="instead">
+              <option value="auto" selected>Auto (₹25/km)</option>
+              <option value="cab">Cab (₹35/km)</option>
+              <option value="car">Own car (₹12/km)</option>
+              <option value="metro">Metro (₹40 a trip)</option>
+              <option value="bus">Bus (₹15 a trip)</option>
+            </select></div>
+          <div class="field"><label for="weight">Your weight (kg)</label>
+            <input type="number" id="weight" min="35" max="150" value="70"></div>
+          <div class="field"><label for="arrive">Must reach by</label>
+            <input type="time" id="arrive" value="09:00"></div>
+        </div>
+      </div>
+      <div class="panel">
+        <h3>The ledger</h3>
+        <p class="helper">Signal time counts 30 seconds a stop. Calories are a rough guide, not a lab report.</p>
+        <table class="ledger">
+          <tr><td>One way, door to door</td><td id="oneWay">–</td></tr>
+          <tr><td>Leave home by <small style="color:var(--muted)">(10 min spare)</small></td><td id="leaveBy">–</td></tr>
+          <tr><td>Round trip</td><td id="roundTrip">–</td></tr>
+          <tr><td>Calories, one way (rough)</td><td id="calories">–</td></tr>
+          <tr><td>CO₂ avoided vs a car, monthly</td><td id="co2">–</td></tr>
