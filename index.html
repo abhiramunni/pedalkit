@@ -136,3 +136,49 @@ footer{border-top:4px double var(--ink);margin-top:44px;padding:24px 0 8px;text-
 .coach-card p{color:#5c4230;margin-bottom:20px}
 .coach-dots{display:flex;justify-content:center;gap:7px;margin-bottom:18px}
 .coach-dots i{width:9px;height:9px;border-radius:99px;background:var(--line)}
+.coach-dots i.on{background:var(--terra)}
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .7s,transform .7s}
+.reveal.in{opacity:1;transform:none}
+@media(max-width:840px){
+ .hero,.cols{grid-template-columns:1fr}
+ .hero-copy{padding:26px 2px}
+ .hero-photo{min-height:260px}
+ .stat-strip{grid-template-columns:repeat(2,1fr)}
+ .stat:nth-child(2){border-right:none}
+ .sec-head p{display:none}
+ .mast-row span:nth-child(2){display:none}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+
+<div id="intro" role="dialog" aria-label="PedalKit intro">
+  <svg class="wheel" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="none" stroke="#e8a33d" stroke-width="3"/><circle cx="50" cy="50" r="5" fill="#c0532f"/><g stroke="#f7ead2" stroke-width="1.6"><line x1="50" y1="50" x2="50" y2="7"/><line x1="50" y1="50" x2="87" y2="28"/><line x1="50" y1="50" x2="87" y2="72"/><line x1="50" y1="50" x2="50" y2="93"/><line x1="50" y1="50" x2="13" y2="72"/><line x1="50" y1="50" x2="13" y2="28"/></g></svg>
+  <div id="introTitle" aria-label="PedalKit"></div>
+  <p>Cycle to work, sorted</p>
+  <div id="introBarWrap"><div id="introBar"></div></div>
+  <button id="introSkip" type="button">Tap to skip</button>
+</div>
+
+<header class="masthead">
+  <div class="mast-row"><span>Vol. 1 · Bengaluru Edition</span><span id="todayLine">The Daily Ride</span><span>Price: one good pedal</span></div>
+  <div class="brand">Pedal<em>Kit</em></div>
+  <p class="tagline">Cycle to work, sorted — time, money, gears and grease, in plain words.</p>
+  <nav class="index" aria-label="Sections">
+    <a href="#commute">Commute</a><a href="#gears">Gears</a><a href="#setup">Setup</a><a href="#log">Ride log</a><a href="#care">Care</a><a href="#guides">Guides</a>
+  </nav>
+</header>
+
+<main>
+  <div class="hero">
+    <figure class="hero-photo">
+      <img src="pedalkit-hero.webp" alt="A commuter riding a terracotta bicycle past a filter-coffee stall under rain trees at sunrise" onerror="this.style.display='none'">
+      <figcaption>Morning, somewhere between home and office.</figcaption>
+    </figure>
+    <div class="hero-copy">
+      <span class="kicker">The commute desk</span>
+      <h1>Your office is closer by cycle than you think.</h1>
+      <p>Traffic does not care about your meeting. A bicycle slips past the jam, parks anywhere, and turns the worst part of the day into the best twenty minutes of it. PedalKit does the sums — how long it takes, what you save, which gear, how much air — so all you have to do is ride.</p>
+    </div>
+  </div>
