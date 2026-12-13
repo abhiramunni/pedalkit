@@ -596,3 +596,48 @@ function renderMaint(){
     var pill=left<0?'<span class="pill over">'+fmt(Math.abs(left))+' km overdue</span>':left<=m.every*0.15?'<span class="pill soon">Due in '+fmt(left)+' km</span>':'<span class="pill ok">Due in '+fmt(left)+' km</span>';
     var pct=Math.min(100,Math.max(0,since/m.every*100));
     return '<div class="maint-row"><div class="maint-top"><b>'+m.t+'</b>'+pill+'</div><small>Every '+fmt(m.every)+' km · last at '+fmt(state.maint.last[m.id]||0)+' km. '+m.why+'</small><div class="progress"><i style="width:'+pct+'%"></i></div><button type="button" class="btn ghost small" data-maint="'+m.id+'">Done today</button></div>';
+  }).join("");
+  $$("#maintList [data-maint]").forEach(function(b){b.addEventListener("click",function(){
+    state.maint.last[b.getAttribute("data-maint")]=parseFloat($("#odo").value)||0;save();renderMaint();toast("Marked done at "+fmt(state.maint.last[b.getAttribute("data-maint")])+" km");
+  })});
+  save();
+}
+$("#odo").value=state.maint.odo;
+$("#odo").addEventListener("input",renderMaint);
+
+/* guides */
+var GUIDES=[
+ {t:"The helmet, fitted in ten seconds",b:"Level on your head, not tilted back like a cap. Two fingers between brow and helmet edge, straps forming a V under each ear, chin strap snug enough for one finger. If it rocks when you shake your head, tighten the rear dial. Replace any helmet that has taken a real hit — the foam did its one job."},
+ {t:"Fixing a puncture without tears",b:"Shift to the smallest cog, open the brake, drop the wheel. Lever one bead off, pull the tube, and run a careful finger inside the tyre to find the thorn or glass — skip this and the new tube dies too. Slightly inflate the spare, seat the bead by hand, pump to pressure, spin to check it sits even. Practise once at home; roadside you will be calm."},
+ {t:"Riding in traffic, calmly",b:"Ride predictably: straight lines, clear hand signals, no sudden swerves. Take the lane where it is too narrow to share — drivers respect a cyclist they can see over one hugging the gutter. Watch parked-car doors, make eye contact at junctions, and assume the auto has not seen you until it proves otherwise."},
+ {t:"Monsoon riding",b:"Wet roads double your braking distance, so brake earlier and gentler, mostly with the rear. Painted lines, metal covers and wet leaves are ice in disguise — cross them upright and unhurried. Mudguards keep your back dry, lights matter more in grey rain, and a chain lubed after a wet ride will not rust by morning."},
+ {t:"Locking up so it is still there",b:"A good U-lock through the frame and rear wheel, around something immovable. Cable locks are a polite suggestion to thieves. Lock in lit, busy places, take lights and computer with you, and photograph your frame number today — it is stamped under the bottom bracket and it is how police return bikes."},
+ {t:"The first month, made easy",b:"Start with two rides a week, not five. Lay out clothes the night before, keep a spare shirt at work, and ride at a pace where you could still chat — you will arrive fresh, not fried. Sore sit-bones in week one are normal and fade; knee pain means check the saddle height in section 03. By month two, the cycle is simply how you get there."}
+];
+$("#guideList").innerHTML=GUIDES.map(function(g,i){
+  return '<div class="guide'+(i===0?" open":"")+'"><button type="button" data-guide="'+i+'" aria-expanded="'+(i===0)+'"><span>'+g.t+'</span><span class="plus">+</span></button><div class="guide-body">'+g.b+'</div></div>';
+}).join("");
+$$("#guideList [data-guide]").forEach(function(b){b.addEventListener("click",function(){
+  var card=b.parentElement,open=card.classList.toggle("open");b.setAttribute("aria-expanded",open);
+})});
+
+/* erase */
+var eraseArmed=false;
+$("#eraseAll").addEventListener("click",function(){
+  if(!eraseArmed){eraseArmed=true;this.textContent="Tap again to erase everything";var btn=this;setTimeout(function(){eraseArmed=false;btn.textContent="Erase everything"},3500);return}
+  try{localStorage.removeItem(KEY)}catch(e){}
+  state=seed();state.seenIntro=true;state.coachDone=true;state.rides=[];state.samples=false;save();
+  $("#odo").value=state.maint.odo;renderLog();renderABC();renderMaint();toast("All erased. A clean slate, a fresh road.");
+});
+
+/* boot */
+$("#todayLine").textContent=new Date().toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+commute();gears();setup();renderLog();renderABC();renderMaint();
+if("IntersectionObserver" in window){
+  var io=new IntersectionObserver(function(entries){entries.forEach(function(e){if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}})},{threshold:0.08});
+  $$(".reveal").forEach(function(el){io.observe(el)});
+}else{$$(".reveal").forEach(function(el){el.classList.add("in")})}
+})();
+</script>
+</body>
+</html>
