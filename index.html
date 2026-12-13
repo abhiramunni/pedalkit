@@ -458,3 +458,49 @@ function commute(){
   var rideMin=dist/speed*60,totalMin=rideMin+stops*0.5;
   $("#oneWay").textContent=Math.round(totalMin)+" min";
   var parts=($("#arrive").value||"09:00").split(":"),arr=parseInt(parts[0],10)*60+parseInt(parts[1],10);
+  var leave=Math.floor(arr-totalMin-10);leave=((leave%1440)+1440)%1440;
+  var lh=Math.floor(leave/60),lm=leave%60,ampm=lh>=12?"PM":"AM",lh12=lh%12===0?12:lh%12;
+  $("#leaveBy").textContent=lh12+":"+String(lm).padStart(2,"0")+" "+ampm;
+  $("#roundTrip").textContent=(dist*2)+" km · "+Math.round(totalMin*2)+" min";
+  var met=speed<16?6.8:(speed<=19?8:10);
+  $("#calories").textContent="≈ "+fmt(met*weight*(rideMin/60))+" kcal";
+  var tripsMonth=days*4.33;
+  $("#co2").textContent="≈ "+(dist*2*0.17*tripsMonth).toFixed(1)+" kg";
+  var perDay=mode.perKm?dist*2*mode.perKm:mode.flat*2;
+  var saved=perDay*tripsMonth;
+  $("#savedMonth").textContent=money(saved);
+  $("#statSaved").textContent=money(saved);
+  $("#commuteMeaning").textContent="What this means: "+Math.round(totalMin)+" minutes each way, "+(dist*2*days)+" km a week, and about "+money(saved)+" a month stays in your pocket instead of going to the "+mode.label+". That is "+money(saved*12)+" a year — a very good bicycle, every year.";
+  return saved;
+}
+["dist","speed","stops","days","instead","weight","arrive"].forEach(function(id){$("#"+id).addEventListener("input",commute);$("#"+id).addEventListener("change",commute)});
+
+/* gears */
+function gears(){
+  var ring=parseInt($("#ring").value,10),cog=parseInt($("#cog").value,10),circ=parseFloat($("#wheel").value);
+  $("#ringOut").textContent=ring+" teeth";$("#cogOut").textContent=cog+" teeth";
+  var ratio=ring/cog,dev=ratio*circ;
+  $("#gearRatio").textContent=ratio.toFixed(2)+" : 1";
+  $("#development").textContent=dev.toFixed(2)+" m";
+  [60,80,100].forEach(function(rpm){$("#sp"+rpm).textContent=(dev*rpm*60/1000).toFixed(1)});
+  var feel=ratio<1.4?"a gentle climbing gear — easy on the legs, slow on the flat":(ratio<2.2?"an easy city gear — kind at signals and on flyovers":(ratio<3?"a confident cruising gear — made for steady open roads":"a tall, fast gear — wonderful downhill, hard work from a standstill"));
+  $("#gearMeaning").textContent="What this means: "+ring+"×"+cog+" is "+feel+". At a steady 80 rpm you are doing "+(dev*80*60/1000).toFixed(1)+" km/h without heroics.";
+}
+["ring","cog","wheel"].forEach(function(id){$("#"+id).addEventListener("input",gears);$("#"+id).addEventListener("change",gears)});
+$$("#gearPresets .chip").forEach(function(chip){chip.addEventListener("click",function(){
+  $("#ring").value=chip.getAttribute("data-ring");$("#cog").value=chip.getAttribute("data-cog");
+  $$("#gearPresets .chip").forEach(function(c){c.classList.remove("on")});chip.classList.add("on");gears();
+})});
+
+/* setup */
+var PSI_BASE={25:90,28:80,32:65,35:55,38:48,42:42,47:36,50:32};
+function setup(){
+  var w=parseInt($("#totalWeight").value,10),width=$("#tyreWidth").value;
+  $("#totalWeightOut").textContent=w+" kg";
+  var rear=Math.round(PSI_BASE[width]+(w-75)*0.6),front=Math.round(rear*0.9);
+  $("#psiFront").textContent=front;$("#psiRear").textContent=rear;
+  $("#psiMeaning").textContent="What this means: pump the rear to about "+rear+" PSI and the front to "+front+". Five PSI either way is fine — softer for rough roads, firmer for smooth ones. Check the sidewall maximum first.";
+  var inseam=parseFloat($("#inseam").value);
+  $("#inseamOut").textContent=inseam+" cm";
+  var saddle=inseam*0.883;
+  $("#saddleCm").textContent=saddle.toFixed(1);
