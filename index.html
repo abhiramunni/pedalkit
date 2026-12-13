@@ -550,3 +550,49 @@ $("#removeSamples").addEventListener("click",function(){
 });
 function copyText(text,msg){
   function done(){toast(msg)}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done,function(){fallback()})}else fallback();
+  function fallback(){var ta=document.createElement("textarea");ta.value=text;document.body.appendChild(ta);ta.select();try{document.execCommand("copy")}catch(e){}document.body.removeChild(ta);done()}
+}
+$("#copySummary").addEventListener("click",function(){
+  var s=rideStats();
+  copyText("PedalKit summary\nThis week: "+s.weekKm+" km\nTotal logged: "+s.totalKm+" km over "+state.rides.length+" rides\nAverage speed: "+s.avg.toFixed(1)+" km/h\nLongest ride: "+s.longest+" km","Summary copied");
+});
+
+/* ABC check */
+var ABC=[
+ {id:"air",t:"Air — squeeze both tyres",s:"Firm, with a little give. Top up to the pressures in section 03."},
+ {id:"brakes",t:"Brakes — squeeze both levers",s:"Firm bite before the lever nears the bar. Spin each wheel; no rubbing."},
+ {id:"chain",t:"Chain — look, listen, lube",s:"Dry or squeaky means lube today. A quiet chain is a happy chain."},
+ {id:"bolts",t:"Quick releases & bolts",s:"Wheels, seatpost and handlebar tight. Nothing should wiggle."},
+ {id:"lights",t:"Lights & bell",s:"Front white, rear red, bell rings. Be seen before you need to be."},
+ {id:"kit",t:"Pocket kit",s:"Spare tube, mini pump, phone, water. The puncture kit you carry is the one you never use."}
+];
+if(state.abc.date!==todayStr(0))state.abc={date:todayStr(0),done:{}};
+function renderABC(){
+  $("#abcList").innerHTML=ABC.map(function(item){
+    var done=!!state.abc.done[item.id];
+    return '<label class="check-item'+(done?" done":"")+'"><input type="checkbox" data-abc="'+item.id+'"'+(done?" checked":"")+'><span><b>'+item.t+'</b><small>'+item.s+'</small></span></label>';
+  }).join("");
+  $$("#abcList [data-abc]").forEach(function(box){box.addEventListener("change",function(){
+    state.abc.done[box.getAttribute("data-abc")]=box.checked;save();renderABC();
+  })});
+  var n=ABC.filter(function(i){return state.abc.done[i.id]}).length;
+  $("#abcBar").style.width=(n/ABC.length*100)+"%";
+  $("#abcText").textContent=n===ABC.length?"All six done — roll out, you are ready.":n+" of "+ABC.length+" done. Two minutes now saves a long walk later.";
+}
+
+/* maintenance */
+var MAINT=[
+ {id:"chain",t:"Clean & lube the chain",every:200,why:"A clean chain shifts sweetly and lasts twice as long."},
+ {id:"brakes",t:"Check brake pads",every:500,why:"Worn pads squeal, then stop stopping. Look for the wear line."},
+ {id:"service",t:"Full service",every:1000,why:"Gears, bearings, true wheels — the annual physical, by distance."},
+ {id:"chainReplace",t:"Replace the chain",every:3000,why:"A stretched chain eats the cassette. Measure it at any shop, free."}
+];
+function renderMaint(){
+  var odo=parseFloat($("#odo").value)||0;
+  state.maint.odo=odo;
+  $("#maintList").innerHTML=MAINT.map(function(m){
+    var since=odo-(state.maint.last[m.id]||0),left=m.every-since;
+    var pill=left<0?'<span class="pill over">'+fmt(Math.abs(left))+' km overdue</span>':left<=m.every*0.15?'<span class="pill soon">Due in '+fmt(left)+' km</span>':'<span class="pill ok">Due in '+fmt(left)+' km</span>';
+    var pct=Math.min(100,Math.max(0,since/m.every*100));
+    return '<div class="maint-row"><div class="maint-top"><b>'+m.t+'</b>'+pill+'</div><small>Every '+fmt(m.every)+' km · last at '+fmt(state.maint.last[m.id]||0)+' km. '+m.why+'</small><div class="progress"><i style="width:'+pct+'%"></i></div><button type="button" class="btn ghost small" data-maint="'+m.id+'">Done today</button></div>';
