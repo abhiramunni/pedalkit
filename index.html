@@ -504,3 +504,49 @@ function setup(){
   $("#inseamOut").textContent=inseam+" cm";
   var saddle=inseam*0.883;
   $("#saddleCm").textContent=saddle.toFixed(1);
+  $("#saddleIn").textContent=(saddle/2.54).toFixed(1);
+}
+["totalWeight","tyreWidth","inseam"].forEach(function(id){$("#"+id).addEventListener("input",setup);$("#"+id).addEventListener("change",setup)});
+
+/* ride log */
+function rideStats(){
+  var weekAgo=todayStr(-6),weekKm=0,totalKm=0,totalMin=0,longest=0;
+  state.rides.forEach(function(r){totalKm+=r.km;totalMin+=r.min;if(r.km>longest)longest=r.km;if(r.date>=weekAgo&&r.date<=todayStr(0))weekKm+=r.km});
+  return{weekKm:weekKm,totalKm:totalKm,totalMin:totalMin,longest:longest,avg:totalMin?totalKm/(totalMin/60):0};
+}
+function renderLog(){
+  var s=rideStats();
+  $("#statWeek").textContent=s.weekKm%1?s.weekKm.toFixed(1):s.weekKm;
+  $("#statTotal").textContent=s.totalKm%1?s.totalKm.toFixed(1):s.totalKm;
+  $("#statAvg").textContent=s.avg?s.avg.toFixed(1):"–";
+  $("#logSummary").textContent=state.rides.length?state.rides.length+" rides · "+s.totalKm+" km · longest "+s.longest+" km":"No rides yet — your first one is waiting.";
+  var sorted=state.rides.slice().sort(function(a,b){return b.date<a.date?-1:1});
+  $("#rideList").innerHTML=sorted.length?sorted.map(function(r){
+    var d=new Date(r.date+"T00:00:00"),label=d.toLocaleDateString("en-IN",{weekday:"short",day:"numeric",month:"short"});
+    return '<div class="ride-row"><div class="km">'+r.km+' km</div><div><b>'+(r.note||"Ride")+(r.sample?' <small style="display:inline">(sample)</small>':"")+'</b><small>'+label+" · "+r.min+" min · "+(r.km/(r.min/60)).toFixed(1)+' km/h</small></div><button type="button" data-del="'+r.id+'" aria-label="Delete ride">Delete</button></div>';
+  }).join(""):'<p class="helper">Nothing here yet. Log a ride on the left and watch the week fill up.</p>';
+  $$("#rideList [data-del]").forEach(function(b){b.addEventListener("click",function(){
+    state.rides=state.rides.filter(function(r){return r.id!==b.getAttribute("data-del")});save();renderLog();toast("Ride deleted");
+  })});
+  var days=[],max=1;
+  for(var i=6;i>=0;i--){var ds=todayStr(-i),km=0;state.rides.forEach(function(r){if(r.date===ds)km+=r.km});days.push({ds:ds,km:km});if(km>max)max=km}
+  $("#weekBars").innerHTML=days.map(function(d){return '<div class="bar" style="height:'+Math.max(3,d.km/max*100)+'%"><span>'+(d.km||"")+'</span></div>'}).join("");
+  $("#weekLabels").innerHTML=days.map(function(d){return "<span>"+new Date(d.ds+"T00:00:00").toLocaleDateString("en-IN",{weekday:"narrow"})+"</span>"}).join("");
+  $("#logMeaning").textContent=s.weekKm>=50?"What this means: "+s.weekKm+" km this week — that is serious, steady riding. Your legs have noticed, in a good way.":
+    s.weekKm>0?"What this means: "+s.weekKm+" km in the last 7 days. Three short rides beat one heroic one — consistency is the whole trick.":
+    "What this means: a quiet week. Even a 3 km coffee run restarts the habit.";
+}
+$("#rideDate").value=todayStr(0);
+$("#addRide").addEventListener("click",function(){
+  var km=parseFloat($("#rideKm").value),min=parseFloat($("#rideMin").value),date=$("#rideDate").value||todayStr(0);
+  if(!km||km<=0||!min||min<=0){toast("Add a distance and minutes first");return}
+  state.rides.push({id:"r"+Date.now(),date:date,km:km,min:min,note:$("#rideNote").value.trim()});
+  save();renderLog();toast("Ride logged — "+km+" km. Well done.");
+});
+$("#removeSamples").addEventListener("click",function(){
+  var before=state.rides.length;
+  state.rides=state.rides.filter(function(r){return !r.sample});state.samples=false;save();renderLog();
+  toast(before>state.rides.length?"Sample rides removed":"No sample rides left");
+});
+function copyText(text,msg){
+  function done(){toast(msg)}
