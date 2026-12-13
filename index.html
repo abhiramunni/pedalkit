@@ -228,3 +228,49 @@ footer{border-top:4px double var(--ink);margin-top:44px;padding:24px 0 8px;text-
           <tr><td>Round trip</td><td id="roundTrip">–</td></tr>
           <tr><td>Calories, one way (rough)</td><td id="calories">–</td></tr>
           <tr><td>CO₂ avoided vs a car, monthly</td><td id="co2">–</td></tr>
+          <tr class="big"><td>Saved every month</td><td id="savedMonth">–</td></tr>
+        </table>
+        <p class="meaning" id="commuteMeaning"></p>
+      </div>
+    </div>
+  </section>
+
+  <section id="gears" class="reveal">
+    <div class="sec-head"><span class="sec-no">02</span><h2>Gears, without the jargon</h2><p>How far one full pedal turn takes you, and how fast that really is.</p></div>
+    <div class="cols">
+      <div class="panel">
+        <h3>Your drivetrain</h3>
+        <p class="helper">Count the teeth, or tap a common setup. The front ring is by your feet; the cog is at the back wheel.</p>
+        <div class="chips" id="gearPresets">
+          <button type="button" class="chip" data-ring="42" data-cog="16">City hybrid 42×16</button>
+          <button type="button" class="chip" data-ring="44" data-cog="18">Single-speed 44×18</button>
+          <button type="button" class="chip" data-ring="50" data-cog="17">Road 50×17</button>
+          <button type="button" class="chip" data-ring="34" data-cog="28">Hill gear 34×28</button>
+        </div>
+        <div class="field"><label for="ring">Front chainring <output id="ringOut">42 teeth</output></label>
+          <input type="range" id="ring" min="24" max="56" step="1" value="42"></div>
+        <div class="field"><label for="cog">Rear cog <output id="cogOut">16 teeth</output></label>
+          <input type="range" id="cog" min="11" max="42" step="1" value="16"></div>
+        <div class="field"><label for="wheel">Wheel &amp; tyre</label>
+          <select id="wheel">
+            <option value="2.168" selected>700 × 35 (most hybrids)</option>
+            <option value="2.136">700 × 28 (road)</option>
+            <option value="2.180">27.5 × 2.1 (MTB)</option>
+            <option value="2.070">26 × 2.0 (older MTB)</option>
+            <option value="1.600">20 inch (folding)</option>
+          </select></div>
+      </div>
+      <div class="panel">
+        <h3>What that gear does</h3>
+        <p class="helper" id="gearHelper">One pedal turn moves you this far:</p>
+        <table class="ledger">
+          <tr><td>Gear ratio</td><td id="gearRatio">–</td></tr>
+          <tr><td>Distance per pedal turn</td><td id="development">–</td></tr>
+        </table>
+        <table class="speed-table" style="margin-top:14px">
+          <tr><th>Gentle<br>60 rpm</th><th>Steady<br>80 rpm</th><th>Brisk<br>100 rpm</th></tr>
+          <tr><td><span id="sp60">–</span><small>km/h</small></td><td><span id="sp80">–</span><small>km/h</small></td><td><span id="sp100">–</span><small>km/h</small></td></tr>
+        </table>
+        <p class="meaning" id="gearMeaning"></p>
+      </div>
+    </div>
